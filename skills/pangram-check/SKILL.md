@@ -10,7 +10,7 @@ description: "Check a draft with the Pangram AI-text detector before publishing:
 2. שולח ל-Pangram ומחזיר סיווג (AI, Human, Mixed), שברים ואת חמשת הקטעים החשודים ביותר, לא רק ציון אחד.
 3. מסביר מה לעשות: לשכתב את הקטעים החשודים, לא את כל הטקסט.
 
-הרצה: `python3 scripts/pangram_check.py קובץ.txt` (בלי --yes: הערכת עלות בלבד). מפתח: PANGRAM_API_KEY או ~/.pangram_key.
+הרצה: `python3 "${CLAUDE_PLUGIN_ROOT:-$HOME/.claude}/skills/pangram-check/scripts/pangram_check.py" קובץ.txt` (בלי --yes: הערכת עלות בלבד). מפתח: PANGRAM_API_KEY או ~/.pangram_key.
 
 ## שכבה חינמית (לפי pangram.com/knowledge-hub, נבדק 3.12.2026)
 Free: 20 קרדיטים ליום, קרדיט = 100 מילים (מעוגל כלפי מעלה), כלומר עד 2,000 מילים ביום באתר. לא נמצא בעמודים שה-API כלול בחינם: ה-API עולה 0.05$ ל-100 מילים. לכן:

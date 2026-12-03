@@ -1,0 +1,13 @@
+{
+  "name": "pangram-check",
+  "version": "1.0.0",
+  "description": "Check a draft with the Pangram AI-text detector before you publish. Estimates cost first, sends only after approval, shows the most suspicious segments, and has a free-tier mode (20 credits per day).",
+  "author": {
+    "name": "Guy Cohen",
+    "url": "https://github.com/guycoful"
+  },
+  "homepage": "https://github.com/guycoful/pangram-check",
+  "repository": "https://github.com/guycoful/pangram-check",
+  "license": "MIT",
+  "keywords": ["ai-detection", "writing", "pangram", "publishing", "hebrew"]
+}

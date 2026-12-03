@@ -1,0 +1,20 @@
+{
+  "name": "pangram-check",
+  "owner": {
+    "name": "Guy Cohen",
+    "url": "https://github.com/guycoful"
+  },
+  "plugins": [
+    {
+      "name": "pangram-check",
+      "source": "./",
+      "description": "Check a draft with the Pangram AI-text detector before you publish. Cost-aware, with a free-tier mode.",
+      "version": "1.0.0",
+      "author": { "name": "Guy Cohen" },
+      "license": "MIT"
+    }
+  ],
+  "metadata": {
+    "description": "Guy Cohen: Pangram draft check for Claude Code"
+  }
+}
