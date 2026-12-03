@@ -1,0 +1,3 @@
+.pangram_key
+*.key
+.env
