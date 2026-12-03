@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """pangram_check: בדיקת טקסט ב-Pangram עם פירוט לפי קטעים.
 מפתח: משתנה סביבה PANGRAM_API_KEY או הקובץ ~/.pangram_key. הטקסט מקובץ או מ-stdin.
-שימוש: python3 pangram_check.py [--free | --record N | --yes] [--first 100] [--model pangram-4] קובץ.txt
+שימוש: python3 pangram_check.py [--free | --record N | --yes [--flagged-out קבצ.json]] [--first 100] [--model pangram-4] קובץ.txt
 --first N בודק רק N מילים ראשונות (100 מילים = 0.05$)
 בלי --yes הסקריפט מציג רק הערכת עלות ולא קורא ל-API (כל בדיקה עולה כסף)."""
 import sys, os, json, time, urllib.request
@@ -28,6 +28,11 @@ def estimate(text):
     units = max(1, -(-words // 100))
     return words, units * PRICE_PER_100_WORDS
 
+def flagged(res, threshold=0.5):
+    """הקטעים שמעל הסף, בסדר המקורי. אלה היחידים שמעבירים לשכתוב."""
+    ws = [w for w in (res.get("windows") or []) if w.get("ai_assistance_score", 0) >= threshold]
+    return sorted(ws, key=lambda w: w.get("start_index", 0))
+
 def report(res, top=5):
     """הדפסה קריאה של תשובת Pangram. מופרד כדי שאפשר לבדוק בלי קריאה בתשלום."""
     pred = res.get("prediction_short", "?")
@@ -43,6 +48,9 @@ def report(res, top=5):
         print(f"- {w.get('label')} | ציון {w.get('ai_assistance_score',0):.2f} | ביטחון {w.get('confidence')} | {w.get('word_count')} מילים")
         print(f"  {t[:160]}")
         if w.get("is_humanized"): print(f"  סימן: זוהה שימוש בכלי הומניזר ({w.get('humanizer_score',0):.2f})")
+    fl = flagged(res)
+    if fl:
+        print(f"\n{len(fl)} קטעים מעל הסף 0.5. רק אותם מעבירים לשכתוב (humanizer), לא את כל הטקסט:")
     if pred == "AI" or res.get("fraction_ai", 0) > 0.5:
         print("\nציון גבוה אינו פסק דין על הצלחה. לפרסום ציבורי שכתב מחדש את הקטעים למעלה. להודעה פרטית אל תשכתב לפי הציון.")
 
@@ -85,6 +93,9 @@ def main():
     if "--record" in a:
         i = a.index("--record"); record = int(a[i+1]); del a[i:i+2]
         free_mode("", record); return
+    out_file = None
+    if "--flagged-out" in a:
+        i = a.index("--flagged-out"); out_file = a[i+1]; del a[i:i+2]
     first = None
     if "--first" in a:
         i = a.index("--first"); first = int(a[i+1]); del a[i:i+2]
@@ -104,7 +115,11 @@ def main():
     tid = t.get("task_id") or t.get("id")
     for _ in range(60):
         res = call("GET", "/task/" + tid)
-        if res.get("stage") == "STAGE_SUCCESS": return report(res)
+        if res.get("stage") == "STAGE_SUCCESS":
+            if out_file:
+                json.dump([{"start": w.get("start_index"), "end": w.get("end_index"), "score": w.get("ai_assistance_score"), "text": w.get("text")} for w in flagged(res)], open(out_file, "w"), ensure_ascii=False, indent=1)
+                print(f"נשמרו הקטעים החשודים ב-{out_file}")
+            return report(res)
         if res.get("stage") == "STAGE_FAILED": sys.exit("נכשל: " + str(res.get("headline")))
         time.sleep(1.5)
     sys.exit("timeout")
